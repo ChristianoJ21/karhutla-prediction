@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?><process version="12.1.001">
+  <context>
+    <input/>
+    <output/>
+    <macros>
+      <macro>
+        <key>data_dir</key>
+        <value>/Users/christianojose/Documents/semester-5/data-science/karhutla/data/ai_studio</value>
+      </macro>
+    </macros>
+  </context>
+  <operator activated="true" class="process" compatibility="12.1.001" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <parameter key="random_seed" value="42"/>
+    <parameter key="send_mail" value="never"/>
+    <parameter key="notification_email" value=""/>
+    <parameter key="process_duration_for_mail" value="30"/>
+    <parameter key="encoding" value="SYSTEM"/>
+    <process expanded="true">
+      <operator activated="true" class="read_csv" compatibility="12.1.001" expanded="true" height="68" name="Read Train 2012-2023" width="90" x="45" y="85">
+        <parameter key="csv_file" value="%{data_dir}/karhutla_train.csv"/>
+        <parameter key="column_separators" value=","/>
+        <parameter key="trim_lines" value="false"/>
+        <parameter key="use_quotes" value="true"/>
+        <parameter key="quotes_character" value="&quot;"/>
+        <parameter key="skip_comments" value="false"/>
+        <parameter key="starting_row" value="1"/>
+        <parameter key="parse_numbers" value="true"/>
+        <parameter key="decimal_character" value="."/>
+        <parameter key="grouped_digits" value="false"/>
+        <parameter key="first_row_as_names" value="true"/>
+        <list key="annotations"/>
+        <parameter key="encoding" value="UTF-8"/>
+        <parameter key="read_all_values_as_polynominal" value="false"/>
+        <list key="data_set_meta_data_information">
+          <parameter key="0" value="target_week_start.true.polynominal.attribute"/>
+          <parameter key="1" value="rain_7d.true.real.attribute"/>
+          <parameter key="2" value="rain_30d.true.real.attribute"/>
+          <parameter key="3" value="rain_60d.true.real.attribute"/>
+          <parameter key="4" value="rain_90d.true.real.attribute"/>
+          <parameter key="5" value="rain_120d.true.real.attribute"/>
+          <parameter key="6" value="rain_30d_anom.true.real.attribute"/>
+          <parameter key="7" value="rain_120d_anom.true.real.attribute"/>
+          <parameter key="8" value="dry_days_30d.true.real.attribute"/>
+          <parameter key="9" value="consec_dry_days.true.real.attribute"/>
+          <parameter key="10" value="nino34_anom.true.real.attribute"/>
+          <parameter key="11" value="dmi.true.real.attribute"/>
+          <parameter key="12" value="woy_sin.true.real.attribute"/>
+          <parameter key="13" value="woy_cos.true.real.attribute"/>
+          <parameter key="14" value="peat_frac_land.true.real.attribute"/>
+          <parameter key="15" value="peat_frac_cell.true.real.attribute"/>
+          <parameter key="16" value="peat_dom_frac_cell.true.real.attribute"/>
+          <parameter key="17" value="land_frac.true.real.attribute"/>
+          <parameter key="18" value="lon.true.real.attribute"/>
+          <parameter key="19" value="lat.true.real.attribute"/>
+          <parameter key="20" value="is_kalimantan.true.real.attribute"/>
+          <parameter key="21" value="fire_count.true.real.attribute"/>
+          <parameter key="22" value="fire_lag1.true.real.attribute"/>
+          <parameter key="23" value="fire_sum_4w.true.real.attribute"/>
+          <parameter key="24" value="fire_sum_52w.true.real.attribute"/>
+          <parameter key="25" value="fire_same_season_ly.true.real.attribute"/>
+          <parameter key="26" value="frp_sum.true.real.attribute"/>
+          <parameter key="27" value="neigh_fire_count.true.real.attribute"/>
+          <parameter key="28" value="neigh_fire_sum_4w.true.real.attribute"/>
+          <parameter key="29" value="y_next.true.integer.attribute"/>
+        </list>
+        <parameter key="read_not_matching_values_as_missings" value="true"/>
+      </operator>
+      <operator activated="true" class="numerical_to_binominal" compatibility="12.1.001" expanded="true" height="82" name="Label to Binominal (train)" width="90" x="179" y="85">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="y_next"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="min" value="0.0"/>
+        <parameter key="max" value="0.0"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="12.1.001" expanded="true" height="82" name="Set Roles (train)" width="90" x="313" y="85">
+        <parameter key="attribute_name" value="y_next"/>
+        <parameter key="target_role" value="label"/>
+        <list key="set_additional_roles">
+          <parameter key="target_week_start" value="id"/>
+        </list>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="124" name="Multiply Train" width="90" x="447" y="85"/>
+      <operator activated="true" class="h2o:logistic_regression" compatibility="11.0.003" expanded="true" height="124" name="Logistic Regression" width="90" x="648" y="34">
+        <parameter key="solver" value="AUTO"/>
+        <parameter key="reproducible" value="true"/>
+        <parameter key="use_regularization" value="false"/>
+        <parameter key="standardize" value="true"/>
+        <parameter key="missing_values_handling" value="MeanImputation"/>
+        <parameter key="max_iterations" value="0"/>
+        <parameter key="maximum_number_of_threads" value="4"/>
+      </operator>
+      <operator activated="true" class="sample_stratified" compatibility="12.1.001" expanded="true" height="82" name="Stratified Sample 25%" width="90" x="581" y="187">
+        <parameter key="sample" value="relative"/>
+        <parameter key="sample_ratio" value="0.25"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+      </operator>
+      <operator activated="true" class="concurrency:parallel_random_forest" compatibility="12.1.001" expanded="true" height="103" name="Random Forest" width="90" x="715" y="187">
+        <parameter key="number_of_trees" value="50"/>
+        <parameter key="criterion" value="gini_index"/>
+        <parameter key="maximal_depth" value="14"/>
+        <parameter key="apply_pruning" value="false"/>
+        <parameter key="apply_prepruning" value="true"/>
+        <parameter key="minimal_gain" value="0.0"/>
+        <parameter key="minimal_leaf_size" value="50"/>
+        <parameter key="minimal_size_for_split" value="100"/>
+        <parameter key="number_of_prepruning_alternatives" value="3"/>
+        <parameter key="random_splits" value="false"/>
+        <parameter key="guess_subset_ratio" value="true"/>
+        <parameter key="voting_strategy" value="confidence vote"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="enable_parallel_execution" value="true"/>
+      </operator>
+      <operator activated="true" class="h2o:gradient_boosted_trees" compatibility="11.0.003" expanded="true" height="103" name="Gradient Boosted Trees" width="90" x="648" y="340">
+        <parameter key="number_of_trees" value="200"/>
+        <parameter key="reproducible" value="true"/>
+        <parameter key="maximum_number_of_threads" value="4"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="42"/>
+        <parameter key="maximal_depth" value="8"/>
+        <parameter key="min_rows" value="100.0"/>
+        <parameter key="min_split_improvement" value="1.0E-5"/>
+        <parameter key="number_of_bins" value="64"/>
+        <parameter key="learning_rate" value="0.1"/>
+        <parameter key="sample_rate" value="0.8"/>
+        <parameter key="distribution" value="bernoulli"/>
+        <parameter key="early_stopping" value="false"/>
+      </operator>
+      <operator activated="true" class="read_csv" compatibility="12.1.001" expanded="true" height="68" name="Read Test 2025-2026" width="90" x="45" y="493">
+        <parameter key="csv_file" value="%{data_dir}/karhutla_test.csv"/>
+        <parameter key="column_separators" value=","/>
+        <parameter key="trim_lines" value="false"/>
+        <parameter key="use_quotes" value="true"/>
+        <parameter key="quotes_character" value="&quot;"/>
+        <parameter key="skip_comments" value="false"/>
+        <parameter key="starting_row" value="1"/>
+        <parameter key="parse_numbers" value="true"/>
+        <parameter key="decimal_character" value="."/>
+        <parameter key="grouped_digits" value="false"/>
+        <parameter key="first_row_as_names" value="true"/>
+        <list key="annotations"/>
+        <parameter key="encoding" value="UTF-8"/>
+        <parameter key="read_all_values_as_polynominal" value="false"/>
+        <list key="data_set_meta_data_information">
+          <parameter key="0" value="target_week_start.true.polynominal.attribute"/>
+          <parameter key="1" value="rain_7d.true.real.attribute"/>
+          <parameter key="2" value="rain_30d.true.real.attribute"/>
+          <parameter key="3" value="rain_60d.true.real.attribute"/>
+          <parameter key="4" value="rain_90d.true.real.attribute"/>
+          <parameter key="5" value="rain_120d.true.real.attribute"/>
+          <parameter key="6" value="rain_30d_anom.true.real.attribute"/>
+          <parameter key="7" value="rain_120d_anom.true.real.attribute"/>
+          <parameter key="8" value="dry_days_30d.true.real.attribute"/>
+          <parameter key="9" value="consec_dry_days.true.real.attribute"/>
+          <parameter key="10" value="nino34_anom.true.real.attribute"/>
+          <parameter key="11" value="dmi.true.real.attribute"/>
+          <parameter key="12" value="woy_sin.true.real.attribute"/>
+          <parameter key="13" value="woy_cos.true.real.attribute"/>
+          <parameter key="14" value="peat_frac_land.true.real.attribute"/>
+          <parameter key="15" value="peat_frac_cell.true.real.attribute"/>
+          <parameter key="16" value="peat_dom_frac_cell.true.real.attribute"/>
+          <parameter key="17" value="land_frac.true.real.attribute"/>
+          <parameter key="18" value="lon.true.real.attribute"/>
+          <parameter key="19" value="lat.true.real.attribute"/>
+          <parameter key="20" value="is_kalimantan.true.real.attribute"/>
+          <parameter key="21" value="fire_count.true.real.attribute"/>
+          <parameter key="22" value="fire_lag1.true.real.attribute"/>
+          <parameter key="23" value="fire_sum_4w.true.real.attribute"/>
+          <parameter key="24" value="fire_sum_52w.true.real.attribute"/>
+          <parameter key="25" value="fire_same_season_ly.true.real.attribute"/>
+          <parameter key="26" value="frp_sum.true.real.attribute"/>
+          <parameter key="27" value="neigh_fire_count.true.real.attribute"/>
+          <parameter key="28" value="neigh_fire_sum_4w.true.real.attribute"/>
+          <parameter key="29" value="y_next.true.integer.attribute"/>
+        </list>
+        <parameter key="read_not_matching_values_as_missings" value="true"/>
+      </operator>
+      <operator activated="true" class="numerical_to_binominal" compatibility="12.1.001" expanded="true" height="82" name="Label to Binominal (test)" width="90" x="179" y="493">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="y_next"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="min" value="0.0"/>
+        <parameter key="max" value="0.0"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="12.1.001" expanded="true" height="82" name="Set Roles (test)" width="90" x="313" y="493">
+        <parameter key="attribute_name" value="y_next"/>
+        <parameter key="target_role" value="label"/>
+        <list key="set_additional_roles">
+          <parameter key="target_week_start" value="id"/>
+        </list>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="124" name="Multiply Test" width="90" x="447" y="493"/>
+      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply LR" width="90" x="849" y="34">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply RF" width="90" x="849" y="187">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply GBT" width="90" x="849" y="340">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance LR" width="90" x="983" y="34">
+        <parameter key="main_criterion" value="AUC"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="AUC" value="true"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="f_measure" value="true"/>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance RF" width="90" x="983" y="187">
+        <parameter key="main_criterion" value="AUC"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="AUC" value="true"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="f_measure" value="true"/>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance GBT" width="90" x="983" y="340">
+        <parameter key="main_criterion" value="AUC"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="AUC" value="true"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="f_measure" value="true"/>
+      </operator>
+      <operator activated="true" class="write_performance" compatibility="12.1.001" expanded="true" height="68" name="Write Performance LR" width="90" x="1117" y="34">
+        <parameter key="performance_file" value="/Users/christianojose/Documents/semester-5/data-science/karhutla/ai_studio/results/performance_LR.per"/>
+      </operator>
+      <operator activated="true" class="write_performance" compatibility="12.1.001" expanded="true" height="68" name="Write Performance RF" width="90" x="1117" y="187">
+        <parameter key="performance_file" value="/Users/christianojose/Documents/semester-5/data-science/karhutla/ai_studio/results/performance_RF.per"/>
+      </operator>
+      <operator activated="true" class="write_performance" compatibility="12.1.001" expanded="true" height="68" name="Write Performance GBT" width="90" x="1117" y="340">
+        <parameter key="performance_file" value="/Users/christianojose/Documents/semester-5/data-science/karhutla/ai_studio/results/performance_GBT.per"/>
+      </operator>
+      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write GBT Predictions" width="90" x="1117" y="442">
+        <parameter key="csv_file" value="/Users/christianojose/Documents/semester-5/data-science/karhutla/ai_studio/results/gbt_test_predictions.csv"/>
+        <parameter key="column_separator" value=","/>
+      </operator>
+      <connect from_op="Read Train 2012-2023" from_port="output" to_op="Label to Binominal (train)" to_port="example set input"/>
+      <connect from_op="Label to Binominal (train)" from_port="example set output" to_op="Set Roles (train)" to_port="example set input"/>
+      <connect from_op="Set Roles (train)" from_port="example set output" to_op="Multiply Train" to_port="input"/>
+      <connect from_op="Multiply Train" from_port="output 1" to_op="Logistic Regression" to_port="training set"/>
+      <connect from_op="Multiply Train" from_port="output 2" to_op="Stratified Sample 25%" to_port="example set input"/>
+      <connect from_op="Multiply Train" from_port="output 3" to_op="Gradient Boosted Trees" to_port="training set"/>
+      <connect from_op="Stratified Sample 25%" from_port="example set output" to_op="Random Forest" to_port="training set"/>
+      <connect from_op="Read Test 2025-2026" from_port="output" to_op="Label to Binominal (test)" to_port="example set input"/>
+      <connect from_op="Label to Binominal (test)" from_port="example set output" to_op="Set Roles (test)" to_port="example set input"/>
+      <connect from_op="Set Roles (test)" from_port="example set output" to_op="Multiply Test" to_port="input"/>
+      <connect from_op="Logistic Regression" from_port="model" to_op="Apply LR" to_port="model"/>
+      <connect from_op="Random Forest" from_port="model" to_op="Apply RF" to_port="model"/>
+      <connect from_op="Gradient Boosted Trees" from_port="model" to_op="Apply GBT" to_port="model"/>
+      <connect from_op="Multiply Test" from_port="output 1" to_op="Apply LR" to_port="unlabelled data"/>
+      <connect from_op="Multiply Test" from_port="output 2" to_op="Apply RF" to_port="unlabelled data"/>
+      <connect from_op="Multiply Test" from_port="output 3" to_op="Apply GBT" to_port="unlabelled data"/>
+      <connect from_op="Apply LR" from_port="labelled data" to_op="Performance LR" to_port="labelled data"/>
+      <connect from_op="Apply RF" from_port="labelled data" to_op="Performance RF" to_port="labelled data"/>
+      <connect from_op="Apply GBT" from_port="labelled data" to_op="Performance GBT" to_port="labelled data"/>
+      <connect from_op="Performance LR" from_port="performance" to_op="Write Performance LR" to_port="input"/>
+      <connect from_op="Write Performance LR" from_port="through" to_port="result 1"/>
+      <connect from_op="Performance RF" from_port="performance" to_op="Write Performance RF" to_port="input"/>
+      <connect from_op="Write Performance RF" from_port="through" to_port="result 2"/>
+      <connect from_op="Performance GBT" from_port="performance" to_op="Write Performance GBT" to_port="input"/>
+      <connect from_op="Write Performance GBT" from_port="through" to_port="result 3"/>
+      <connect from_op="Performance GBT" from_port="example set" to_op="Write GBT Predictions" to_port="input"/>
+      <portSpacing port="source_input 1" spacing="0"/>
+      <portSpacing port="sink_result 1" spacing="0"/>
+      <portSpacing port="sink_result 2" spacing="0"/>
+      <portSpacing port="sink_result 3" spacing="0"/>
+      <portSpacing port="sink_result 4" spacing="0"/>
+    </process>
+  </operator>
+</process>

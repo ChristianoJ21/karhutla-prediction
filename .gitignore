@@ -1,0 +1,22 @@
+# environment / OS
+.venv/
+__pycache__/
+.DS_Store
+
+
+# data: large, rebuildable from the sources in data/DATA_SOURCES.md
+data/raw/
+data/interim/
+data/processed/
+data/ai_studio/
+
+# AI Studio raw outputs (large) and logs; keep the process and the metrics table
+ai_studio/results/*
+!ai_studio/results/ai_studio_metrics.csv
+ai_studio/batch_run.log
+*.log
+
+# report sources and build artefacts (only the final PDF and PPTX are kept)
+report/*
+!report/final_report.pdf
+!report/karhutla_presentation.pptx
